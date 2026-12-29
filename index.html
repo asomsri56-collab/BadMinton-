@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BG | Badminton Gang</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#A6192E;--red2:#791126;--yellow:#F5C542;--cream:#FFF9EF;--soft:#FFF0CE;--text:#3C2525;--border:#EBD9C8;--card:#fff;--muted:#8a776d;--accent:#A6192E}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--cream);color:var(--text);font-family:'Kanit',sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:2px solid var(--yellow)}
+.header{max-width:1000px;margin:auto;padding:13px 18px;display:flex;justify-content:space-between;align-items:center}
+.header strong{font-size:19px;color:var(--accent)}.header small{display:block;color:var(--muted);font-size:10px}
+main{max-width:1000px;margin:auto;padding:18px 14px 100px}
+.hero{background:linear-gradient(135deg,var(--red2),var(--red));border-radius:22px;padding:26px;color:#fff;margin-bottom:16px}
+.hero h1{font-size:30px;margin:4px 0}.hero p{margin:5px 0;color:#FFE7C0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px}
+h3{margin:0 0 14px;font-size:18px}label{display:block;font-size:13px;margin:12px 0 6px}
+.muted,small{font-size:12px;color:var(--muted)}.big{font-size:36px;font-weight:600;color:var(--accent)}
+.btn{border:0;border-radius:12px;background:var(--red);color:#fff;padding:12px 15px}
+.yellow{background:var(--yellow);color:var(--red2)}
+.outline{background:var(--card);border:1px solid var(--accent);color:var(--accent)}
+.full{width:100%;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+input,select{width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);margin-bottom:8px}
+.pick{border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);padding:10px 3px;font-size:12px}
+.pick b{display:block;font-size:18px;color:var(--accent)}
+.pick.active{border:2px solid var(--accent);background:var(--soft)}
+.progress{height:9px;background:var(--soft);border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--yellow))}
+.badge,.team,.notice{background:var(--soft);color:var(--accent);border-radius:10px}
+.badge{padding:4px 10px;font-size:11px;display:inline-block}
+.team{padding:10px;min-width:0}.notice{padding:12px;margin-top:10px;font-size:13px}
+.player{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.player div{flex:1;min-width:0}.player small{display:block}
+.court{border:1px solid var(--border);padding:13px;border-radius:14px;margin:12px 0}
+.court>button{float:right}.court .grid{clear:both;padding-top:8px}
+.hidden{display:none!important}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:2px solid var(--yellow);display:flex;justify-content:center;gap:45px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.nav button{border:0;background:none;color:var(--accent);font-size:13px}
+#toast{position:fixed;left:14px;right:14px;bottom:90px;z-index:50;background:var(--red2);color:#fff;padding:12px;border-radius:12px;text-align:center}
+@media(min-width:700px){.grid3{grid-template-columns:repeat(5,1fr)}}
+</style></head><body>
+<header><div class="header"><div><strong>🏸 แบ๊ดมินตันก๊วน</strong><small>BG BADMINTON GANG</small></div>
+<button class="btn outline" onclick="show(admin?'customer':'admin')">⚙️ <span id="roleName">สมาชิก</span></button></div></header>
+<main>
+<div class="notice hidden" id="status" role="status"></div>
+<section id="customer">
+<div class="hero"><h1>LET’S PLAY WITH BG!</h1><p>ตีให้สุด สนุกไปด้วยกัน 🏸</p><p>FRIDAY & SATURDAY</p></div>
+<div class="card"><h3>📅 เลือกวันที่ต้องการเล่น</h3>
+<div class="grid"><button class="btn" data-day="ศุกร์">วันศุกร์</button><button class="btn" data-day="เสาร์">วันเสาร์</button></div><br>
+<span class="badge" id="dayLabel"></span><div class="big" id="count"></div><div class="muted" id="left"></div>
+<div class="progress"><div class="bar"></div></div><div class="muted">🏸 4 สนาม · รับสมัครสูงสุด 40 คน</div></div>
+<div class="card"><h3>ลงชื่อเข้าร่วมก๊วน</h3>
+<label for="playerName">ชื่อผู้เล่น</label><input id="playerName" placeholder="ชื่อที่ต้องการแสดง">
+<label>เลือก Rank ของคุณ</label><div class="grid3" id="ranks"></div>
+<label for="arrival">เวลาที่คาดว่าจะมาถึง</label><select id="arrival"><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option></select>
+<label>วันนี้อยากเล่นแบบไหน?</label><div class="grid3" id="requests"></div>
+<button class="btn yellow full" onclick="register()">ยืนยันการสมัคร</button></div>
+<div class="card"><h3>👥 รายชื่อผู้สมัคร</h3><div id="customerList"></div></div>
+<div class="card"><h3>🏆 ตารางการแข่งขัน</h3><div id="publishedMatches"></div></div>
+<div class="card"><h3>📢 ประกาศจากผู้จัด</h3><div class="news"></div></div>
+</section>
+<section id="gate" class="hidden"><div class="card"><h3>🔒 สำหรับผู้จัดก๊วน</h3><label for="email">อีเมล</label><input id="email" type="email" autocomplete="username"><label for="pass">รหัสผ่าน</label><input id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()"><button class="btn full" onclick="unlock()">เข้าสู่หน้าผู้จัด</button></div></section>
+<section id="admin" class="hidden">
+<div class="hero"><h1>BG MANAGEMENT</h1><p>จัดการสมาชิกและการแข่งขัน</p></div>
+<div class="card"><h3>Dashboard</h3><div class="big" id="adminCount"></div><div class="progress"><div class="bar"></div></div><div id="money"></div></div>
+<div class="card"><h3>จัดการวันที่</h3><div class="grid"><button class="btn" data-day="ศุกร์">ศุกร์</button><button class="btn" data-day="เสาร์">เสาร์</button></div></div>
+<div class="card"><h3>➕ เพิ่มผู้เล่นโดยแอดมิน</h3><input id="adminName" placeholder="ชื่อผู้เล่น"><select id="adminRank"></select><button class="btn full" onclick="adminAdd()">เพิ่มสมาชิก</button></div>
+<div class="card"><h3>👥 จัดการรายชื่อและยอดเงิน</h3><div id="adminList"></div></div>
+<div class="card"><h3>🧠 SMART MATCHMAKING</h3><p class="muted">ระบบช่วยเรียงผู้เล่นตาม Rank และความต้องการ</p>
+<select id="mode"><option value="manual">Manual - แอดมินจัดเอง</option><option value="same">Same Rank - จัดตามมือ</option><option value="mixed">Mixed Rank - คละมือ</option><option value="request">Request Match - ตามรีเควส</option></select>
+<button class="btn yellow full" onclick="suggest()">✨ วิเคราะห์และแนะนำผู้เล่น</button><div id="suggestResult"></div></div>
+<div class="card"><h3>🏸 จัดคู่การแข่งขัน</h3><p class="muted">4 สนาม · ทีมละ 2 คน</p><div id="courts"></div><button class="btn yellow full" onclick="publish()">📢 เผยแพร่ตารางการแข่งขัน</button></div>
+<div class="card"><h3>📢 เขียนประกาศ</h3><input id="announcement" placeholder="เขียนประกาศถึงสมาชิก"><button class="btn full" onclick="postAnnouncement()">เผยแพร่ประกาศ</button><div class="news"></div></div>
+</section></main>
+<div class="nav"><button onclick="show('customer')">🏸 หน้าสมาชิก</button><button onclick="show('admin')">⚙️ ผู้จัดก๊วน</button></div>
+<div id="toast" class="hidden" role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const rankData=[['VIP+','ศิษย์เอก','👑'],['VIP','ลูกเจี๊ยบ','🐣'],['BG+','รองหัวหน้าหน่วย','🥊'],['BG','นักรบฝึกหัด','🛡️'],['N','หัวหน้าหน่วย','🎖️'],['S-','ยอดฝีมือ','⚔️'],['S','ภัยคุกคาม','💀'],['P-','ปีศาจ','👹'],['P','ภัยพิบัติ','🌋'],['C','อุกกาบาต','☄️']];
+const requestData=['🦸 วันนี้มาแบก','🔥 ขอหนัก ๆ','⚖️ ขอสู้สี','🏸 ได้หมด','🌿 ตีชิล ๆ','🧃 เบาได้เบา'];
+const rankScore={'VIP+':10,VIP:9,'BG+':8,BG:7,N:6,'S-':5,S:4,'P-':3,P:2,C:1};
+let data={players:{ศุกร์:[],เสาร์:[]},matches:{ศุกร์:{},เสาร์:{}},published:{ศุกร์:[],เสาร์:[]},news:[]};
+let day='ศุกร์',selectedRank='BG',selectedRequest='🏸 ได้หมด',unlocked=false,pending=null,timer,db=null;
+const DAYS={ศุกร์:'fri',เสาร์:'sat'};
+const safe=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.add('hidden'),2500)}
+function picks(box,items,current,label,set){items.forEach(it=>{const b=document.createElement('button'),v=Array.isArray(it)?it[0]:it;b.className='pick'+(v===current?' active':'');b.innerHTML=label(it);b.onclick=()=>{set(v);$(box).querySelectorAll('.pick').forEach(x=>x.classList.remove('active'));b.classList.add('active')};$(box).appendChild(b)})}
+function show(v){const a=v==='admin';$('customer').classList.toggle('hidden',a);$('gate').classList.toggle('hidden',!a||unlocked);$('admin').classList.toggle('hidden',!a||!unlocked);$('roleName').textContent=a?'แอดมิน':'สมาชิก'}
+async function unlock(){
+ try{await firebase.auth().signInWithEmailAndPassword($('email').value.trim(),$('pass').value);$('pass').value=''}catch(e){toast('อีเมลหรือรหัสผ่านไม่ถูกต้อง')}}
+async function write(fn){
+ if(!db){toast('ยังเชื่อมต่อฐานข้อมูลไม่ได้');return false}
+ try{await fn();return true}catch(e){toast('บันทึกไม่สำเร็จ บัญชีนี้อาจไม่มีสิทธิ์ หรือเครือข่ายมีปัญหา');refresh();return false}}
+const playerDoc=id=>db.doc('players/'+id);
+const saveDay=(d=day)=>write(()=>db.doc('days/'+DAYS[d]).set({matches:data.matches[d],published:data.published[d]}));
+async function add(name,rank,request,arrival){
+ const list=data.players[day];
+ if(!name){toast('กรุณากรอกชื่อ');return false}
+ if(list.length>=40){toast('เต็มแล้ว');return false}
+ if(list.some(p=>p.name.toLowerCase()===name.toLowerCase())){toast('ชื่อนี้สมัครแล้ว');return false}
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),d=day;
+ return write(()=>playerDoc(id).set({day:d,name,rank,request,arrival,paid:false,t:Date.now()}))}
+async function register(){if(await add($('playerName').value.trim().slice(0,40),selectedRank,selectedRequest,$('arrival').value)){$('playerName').value='';toast('สมัครเรียบร้อย กรุณาชำระเงินกับผู้จัด')}}
+async function adminAdd(){if(await add($('adminName').value.trim().slice(0,40),$('adminRank').value,'🏸 ได้หมด','20:00'))$('adminName').value=''}
+async function removePlayer(id){
+ if(pending!==id){pending=id;return toast('กด ลบ อีกครั้งเพื่อยืนยันถอนชื่อ')}
+ pending=null;const d=day;
+ if(!await write(()=>playerDoc(id).delete()))return;
+ Object.values(data.matches[d]).forEach(m=>{if([...m.a,...m.b].includes(id)){m.a=m.a.map(x=>x===id?'':x);m.b=m.b.map(x=>x===id?'':x);m.locked=false}});
+ data.published[d]=[];saveDay(d)}
+function togglePaid(id){const p=data.players[day].find(p=>p.id===id);if(p)write(()=>playerDoc(id).update({paid:!p.paid}))}
+const court=i=>data.matches[day][i]||(data.matches[day][i]={a:['',''],b:['',''],locked:false});
+function assign(c,t,j,id){
+ const m=court(c);if(m.locked)return;
+ if(id&&Object.values(data.matches[day]).some(x=>x&&[...x.a,...x.b].includes(id))){refresh();return toast('ผู้เล่นคนนี้อยู่ในตารางแล้ว')}
+ m[t][j]=id;data.published[day]=[];refresh();saveDay()}
+function lock(c){const m=court(c);if(!m.locked&&[...m.a,...m.b].filter(Boolean).length!==4)return toast('เลือกผู้เล่นให้ครบ 4 คนก่อน');m.locked=!m.locked;refresh();saveDay()}
+function renderCourts(){
+ const opts='<option value="">เลือกผู้เล่น</option>'+data.players[day].map(p=>`<option value="${p.id}">${safe(p.name)} (${safe(p.rank)})</option>`).join('');
+ $('courts').innerHTML='';
+ for(let i=0;i<4;i++){
+  const m=data.matches[day][i]||{a:['',''],b:['',''],locked:false},el=document.createElement('div');el.className='court';
+  el.innerHTML=`<b>COURT ${i+1}</b><button class="btn outline" onclick="lock(${i})">${m.locked?'🔒 ล็อกแล้ว':'🔓 ล็อกคู่'}</button><div class="grid">${['a','b'].map(t=>`<div class="team"><b>TEAM ${t.toUpperCase()}</b>${[0,1].map(j=>`<select ${m.locked?'disabled':''} onchange="assign(${i},'${t}',${j},this.value)">${opts}</select>`).join('')}</div>`).join('')}</div>`;
+  $('courts').appendChild(el);
+  const s=el.querySelectorAll('select');[...m.a,...m.b].forEach((id,j)=>s[j].value=id)}}
+function suggest(){
+ let list=[...data.players[day]];const mode=$('mode').value;
+ if(mode==='same'||mode==='mixed')list.sort((a,b)=>rankScore[b.rank]-rankScore[a.rank]);
+ if(mode==='mixed'){const r=[];while(list.length){r.push(list.shift());if(list.length)r.push(list.pop())}list=r}
+ if(mode==='request')list.sort((a,b)=>b.request.includes('หนัก')-a.request.includes('หนัก'));
+ $('suggestResult').innerHTML='<div class="notice"><b>ผลวิเคราะห์</b><br>'+(list.map(p=>safe(p.name+' · '+p.rank+' · '+p.request)).join('<br>')||'ยังไม่มีผู้สมัคร')+'</div>'}
+async function publish(){
+ const used=[0,1,2,3].map(i=>[data.matches[day][i],i]).filter(([m])=>m&&[...m.a,...m.b].some(Boolean));
+ if(!used.length)return toast('ยังไม่ได้จัดคู่');
+ for(const[m,i]of used)if([...m.a,...m.b].filter(Boolean).length!==4)return toast('สนาม '+(i+1)+' ยังไม่ครบ 4 คน');
+ const names=ids=>ids.map(id=>data.players[day].find(p=>p.id===id)?.name||'').join(' + ');
+ data.published[day]=used.map(([m,i])=>({c:i+1,a:names(m.a),b:names(m.b)}));
+ refresh();if(await saveDay())toast('เผยแพร่ตารางเรียบร้อย')}
+async function postAnnouncement(){const v=$('announcement').value.trim();if(!v)return;if(await write(()=>db.doc('board/news').set({list:[v,...data.news].slice(0,20)})))$('announcement').value=''}
+function refresh(){
+ const list=data.players[day],n=list.length,paid=list.filter(p=>p.paid).length;
+ document.querySelectorAll('[data-day]').forEach(b=>b.classList.toggle('outline',b.dataset.day!==day));
+ $('count').textContent=$('adminCount').textContent=n+'/40';
+ $('dayLabel').textContent='รอบวัน'+day;$('left').textContent='เหลือ '+(40-n)+' ที่';
+ document.querySelectorAll('.bar').forEach(b=>b.style.width=n/40*100+'%');
+ $('money').textContent=`4 สนาม · ชำระแล้ว ${paid} · รอตรวจสอบ ${n-paid}`;
+ const row=(p,i,extra)=>`<div class="player"><b>${i+1}</b><div>${safe(p.name)}<small>${safe(p.rank)} · ${safe(p.arrival)} · ${safe(p.request)}</small></div>${extra}</div>`;
+ $('customerList').innerHTML=list.map((p,i)=>row(p,i,`<span class="badge">${p.paid?'ชำระแล้ว':'รอชำระ'}</span>`)).join('')||'<p class="muted">ยังไม่มีผู้สมัคร</p>';
+ $('adminList').innerHTML=list.map((p,i)=>row(p,i,`<button class="btn outline" aria-label="สถานะชำระเงิน" onclick="togglePaid('${p.id}')">${p.paid?'✓':'฿'}</button><button class="btn outline" onclick="removePlayer('${p.id}')">ลบ</button>`)).join('')||'<p class="muted">ไม่มีสมาชิก</p>';
+ $('publishedMatches').innerHTML=data.published[day].map(m=>`<div class="court"><b>COURT ${safe(m.c)}</b><div class="grid"><div class="team"><b>TEAM A</b><br>${safe(m.a)}</div><div class="team"><b>TEAM B</b><br>${safe(m.b)}</div></div></div>`).join('')||'<p class="muted">รอผู้จัดก๊วนประกาศตาราง</p>';
+ document.querySelectorAll('.news').forEach(e=>e.innerHTML=data.news.map(x=>'<div class="notice">'+safe(x)+'</div>').join(''));
+ renderCourts();}
+document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=b.dataset.day;refresh()});
+$('adminRank').innerHTML=rankData.map(r=>`<option>${r[0]}</option>`).join('');
+picks('ranks',rankData,selectedRank,r=>`${r[2]}<b>${r[0]}</b><small>${r[1]}</small>`,v=>selectedRank=v);
+picks('requests',requestData,selectedRequest,r=>r,v=>selectedRequest=v);
+refresh();
+function status(t){$('status').textContent=t;$('status').classList.toggle('hidden',!t)}
+(()=>{
+ status('กำลังโหลดข้อมูล…');
+ if(!window.firebase)return status('โหลด Firebase ไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วเปิดใหม่');
+ firebase.initializeApp({apiKey:"AIzaSyBg2VOHmkKMXafnurLoO3Z1lFmSOD3t2tY",authDomain:"bad-minton-41b96.firebaseapp.com",projectId:"bad-minton-41b96",storageBucket:"bad-minton-41b96.firebasestorage.app",messagingSenderId:"96109799744",appId:"1:96109799744:web:1039fc1bd4921f5bfd72a5"});
+ db=firebase.firestore();
+ firebase.auth().onAuthStateChanged(u=>{unlocked=!!u;if($('customer').classList.contains('hidden'))show('admin')});
+ const fail=()=>status('โหลดข้อมูลไม่สำเร็จ กรุณาเปิดหน้านี้ใหม่');
+ db.collection('players').onSnapshot(q=>{
+  const all=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.t-b.t);
+  for(const d in DAYS)data.players[d]=all.filter(p=>p.day===d);
+  status('');refresh()},fail);
+ for(const d in DAYS)db.doc('days/'+DAYS[d]).onSnapshot(sn=>{const v=sn.exists?sn.data():{};data.matches[d]=JSON.parse(JSON.stringify(v.matches||{}));data.published[d]=v.published||[];refresh()},fail);
+ db.doc('board/news').onSnapshot(sn=>{data.news=sn.exists?[...sn.data().list]:[];refresh()},fail);
+})();
+</script></body></html>
