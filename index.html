@@ -72,7 +72,7 @@ input,select{width:100%;min-width:0;padding:12px;border:1px solid var(--border);
 <div class="card"><h3>👥 จัดการรายชื่อและยอดเงิน</h3><div id="adminList"></div></div>
 <div class="card"><h3>🧠 SMART MATCHMAKING</h3><p class="muted">ระบบช่วยเรียงผู้เล่นตาม Rank และความต้องการ</p>
 <select id="mode"><option value="manual">Manual - แอดมินจัดเอง</option><option value="same">Same Rank - จัดตามมือ</option><option value="mixed">Mixed Rank - คละมือ</option><option value="request">Request Match - ตามรีเควส</option></select>
-<button class="btn yellow full" onclick="suggest()">✨ วิเคราะห์และแนะนำผู้เล่น</button><div id="suggestResult"></div></div>
+<button class="btn yellow full" onclick="suggest()">✨ วิเคราะห์และจัดผู้เล่นลงสนาม</button><div id="suggestResult"></div></div>
 <div class="card"><h3>🏸 จัดคู่การแข่งขัน</h3><p class="muted">4 สนาม · ทีมละ 2 คน</p><div id="courts"></div><button class="btn yellow full" onclick="publish()">📢 เผยแพร่ตารางการแข่งขัน</button></div>
 <div class="card"><h3>📢 เขียนประกาศ</h3><input id="announcement" placeholder="เขียนประกาศถึงสมาชิก"><button class="btn full" onclick="postAnnouncement()">เผยแพร่ประกาศ</button><div class="news"></div></div>
 </section></main>
@@ -118,8 +118,9 @@ async function removePlayer(id){
 function togglePaid(id){const p=data.players[day].find(p=>p.id===id);if(p)write(()=>playerDoc(id).update({paid:!p.paid}))}
 const court=i=>data.matches[day][i]||(data.matches[day][i]={a:['',''],b:['',''],locked:false});
 function assign(c,t,j,id){
- const m=court(c);if(m.locked)return;
- if(id&&Object.values(data.matches[day]).some(x=>x&&[...x.a,...x.b].includes(id))){refresh();return toast('ผู้เล่นคนนี้อยู่ในตารางแล้ว')}
+ const m=court(c);if(m.locked)return refresh();
+ const old=m[t][j];
+ if(id){for(const x of Object.values(data.matches[day]))for(const k of ['a','b']){const n=x[k].indexOf(id);if(n>-1){if(x.locked){refresh();return toast('ผู้เล่นอยู่ในสนามที่ล็อกแล้ว')}x[k][n]=old}}}
  m[t][j]=id;data.published[day]=[];refresh();saveDay()}
 function lock(c){const m=court(c);if(!m.locked&&[...m.a,...m.b].filter(Boolean).length!==4)return toast('เลือกผู้เล่นให้ครบ 4 คนก่อน');m.locked=!m.locked;refresh();saveDay()}
 function renderCourts(){
@@ -130,12 +131,28 @@ function renderCourts(){
   el.innerHTML=`<b>COURT ${i+1}</b><button class="btn outline" onclick="lock(${i})">${m.locked?'🔒 ล็อกแล้ว':'🔓 ล็อกคู่'}</button><div class="grid">${['a','b'].map(t=>`<div class="team"><b>TEAM ${t.toUpperCase()}</b>${[0,1].map(j=>`<select ${m.locked?'disabled':''} onchange="assign(${i},'${t}',${j},this.value)">${opts}</select>`).join('')}</div>`).join('')}</div>`;
   $('courts').appendChild(el);
   const s=el.querySelectorAll('select');[...m.a,...m.b].forEach((id,j)=>s[j].value=id)}}
-function suggest(){
- let list=[...data.players[day]];const mode=$('mode').value;
- if(mode==='same'||mode==='mixed')list.sort((a,b)=>rankScore[b.rank]-rankScore[a.rank]);
- if(mode==='mixed'){const r=[];while(list.length){r.push(list.shift());if(list.length)r.push(list.pop())}list=r}
- if(mode==='request')list.sort((a,b)=>b.request.includes('หนัก')-a.request.includes('หนัก'));
- $('suggestResult').innerHTML='<div class="notice"><b>ผลวิเคราะห์</b><br>'+(list.map(p=>safe(p.name+' · '+p.rank+' · '+p.request)).join('<br>')||'ยังไม่มีผู้สมัคร')+'</div>'}
+async function suggest(){
+ const mode=$('mode').value;
+ if(mode==='manual')return toast('โหมด Manual: เลือกผู้เล่นในแต่ละสนามเอง');
+ const open=[0,1,2,3].filter(i=>!data.matches[day][i]?.locked);
+ const held=Object.values(data.matches[day]).filter(m=>m.locked).flatMap(m=>[...m.a,...m.b]);
+ const pool=data.players[day].filter(p=>!held.includes(p.id));
+ const n=Math.min(open.length,Math.floor(pool.length/4));
+ if(!n)return toast(open.length?'ต้องมีผู้เล่นว่างอย่างน้อย 4 คน':'ล็อกครบทุกสนามแล้ว');
+ const by=(a,b)=>rankScore[b.rank]-rankScore[a.rank];
+ const play=pool.slice(0,n*4).sort(mode==='request'?(a,b)=>requestData.indexOf(a.request)-requestData.indexOf(b.request)||by(a,b):by);
+ open.forEach((c,i)=>{
+  let a=['',''],b=['',''];
+  if(i<n){
+   let g;
+   if(mode==='mixed'){const L=play.length;g=[play[i*2],play[i*2+1],play[L-2-i*2],play[L-1-i*2]]}
+   else g=play.slice(i*4,i*4+4);
+   a=[g[0].id,g[3].id];b=[g[1].id,g[2].id]}
+  data.matches[day][c]={a,b,locked:false}});
+ data.published[day]=[];refresh();
+ const wait=pool.slice(n*4).map(p=>p.name);
+ $('suggestResult').innerHTML='<div class="notice">จัดลง '+n+' สนามแล้ว'+(wait.length?'<br>รอรอบถัดไป: '+safe(wait.join(', ')):'')+'</div>';
+ await saveDay()}
 async function publish(){
  const used=[0,1,2,3].map(i=>[data.matches[day][i],i]).filter(([m])=>m&&[...m.a,...m.b].some(Boolean));
  if(!used.length)return toast('ยังไม่ได้จัดคู่');
