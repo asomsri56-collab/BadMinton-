@@ -68,6 +68,7 @@ input,select{width:100%;min-width:0;padding:12px;border:1px solid var(--border);
 <div class="hero"><h1>BG MANAGEMENT</h1><p>จัดการสมาชิกและการแข่งขัน</p></div>
 <div class="card"><h3>Dashboard</h3><div class="big" id="adminCount"></div><div class="progress"><div class="bar"></div></div><div id="money"></div></div>
 <div class="card"><h3>จัดการวันที่</h3><div class="grid"><button class="btn" data-day="ศุกร์">ศุกร์</button><button class="btn" data-day="เสาร์">เสาร์</button></div></div>
+<div class="card"><h3>🔄 เริ่มรอบใหม่</h3><p class="muted">ล้างรายชื่อ ยอดชำระ และตารางของวันที่เลือกอยู่</p><button class="btn outline full" onclick="resetDay()">ล้างรอบนี้</button></div>
 <div class="card"><h3>➕ เพิ่มผู้เล่นโดยแอดมิน</h3><input id="adminName" placeholder="ชื่อผู้เล่น"><select id="adminRank"></select><button class="btn full" onclick="adminAdd()">เพิ่มสมาชิก</button></div>
 <div class="card"><h3>👥 จัดการรายชื่อและยอดเงิน</h3><div id="adminList"></div></div>
 <div class="card"><h3>🧠 SMART MATCHMAKING</h3><p class="muted">ระบบช่วยเรียงผู้เล่นตาม Rank และความต้องการ</p>
@@ -153,6 +154,13 @@ async function suggest(){
  const wait=pool.slice(n*4).map(p=>p.name);
  $('suggestResult').innerHTML='<div class="notice">จัดลง '+n+' สนามแล้ว'+(wait.length?'<br>รอรอบถัดไป: '+safe(wait.join(', ')):'')+'</div>';
  await saveDay()}
+let armed='';
+async function resetDay(){
+ const d=day;
+ if(armed!==d){armed=d;setTimeout(()=>armed='',5000);return toast('กดอีกครั้งภายใน 5 วินาที เพื่อล้างรอบวัน'+d)}
+ armed='';
+ const ok=await write(()=>{const b=db.batch();data.players[d].forEach(p=>b.delete(playerDoc(p.id)));b.delete(db.doc('days/'+DAYS[d]));return b.commit()});
+ if(ok){$('suggestResult').innerHTML='';toast('ล้างรอบวัน'+d+'แล้ว')}}
 async function publish(){
  const used=[0,1,2,3].map(i=>[data.matches[day][i],i]).filter(([m])=>m&&[...m.a,...m.b].some(Boolean));
  if(!used.length)return toast('ยังไม่ได้จัดคู่');
